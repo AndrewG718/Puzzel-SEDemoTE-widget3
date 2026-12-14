@@ -29,9 +29,9 @@
 
   .hero{background:linear-gradient(120deg,var(--brand-dark) 0%,var(--brand) 100%);color:#fff;padding:72px 24px 64px;}
   .hero-inner{max-width:1150px;margin:0 auto;}
-  .hero h1{font-size:44px;line-height:1.15;margin:0 0 16px;max-width:720px;}
+  .hero h1{font-size:clamp(20px,3.6vw,44px);line-height:1.15;margin:0 0 16px;white-space:nowrap;}
   .hero h1 em{color:#ffc78a;font-style:italic;}
-  .hero p{max-width:560px;font-size:16px;line-height:1.6;color:#d6ebe3;margin:0 0 28px;}
+  .hero p{font-size:clamp(11px,1.6vw,16px);line-height:1.6;color:#d6ebe3;margin:0 0 28px;white-space:nowrap;}
   .hero .btns{display:flex;gap:12px;flex-wrap:wrap;}
   .hero .btn.outline{background:transparent;color:#fff;border-color:#fff;}
 
@@ -63,7 +63,7 @@
   footer .cols{max-width:1150px;margin:0 auto;display:flex;gap:48px;flex-wrap:wrap;}
   footer h4{color:#fff;margin:0 0 8px;font-size:13px;}
   footer .legal{max-width:1150px;margin:20px auto 0;border-top:1px solid rgba(255,255,255,.15);padding-top:14px;font-size:11.5px;}
-  @media (max-width:800px){.sim-layout{grid-template-columns:1fr;}.hero h1{font-size:32px;}.nav-links{display:none;}}
+  @media (max-width:800px){.sim-layout{grid-template-columns:1fr;}.nav-links{display:none;}}
 
   .widget-api-bar{background:var(--grey-bg);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:22px;}
   .widget-api-bar .wab-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
@@ -80,32 +80,15 @@
   .payload-box.open{display:block;}
   .payload-box pre{margin:0;color:#d7f0e6;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-family:'SFMono-Regular',Consolas,monospace;}
   .wab-note{font-size:11.5px;color:#777;margin-top:10px;line-height:1.5;}
+  body.idle .active-only{display:none !important;}
+  body.idle:not(.demo) .sim-btn{display:none !important;}
+  #noMatchMessage{display:none !important;}
   .wab-no-match{border:1px dashed var(--border);border-radius:10px;padding:24px;text-align:center;color:#888;font-size:13.5px;line-height:1.6;}
 </style>
 </head>
-<body>
+<body class="idle">
 
 <div class="demo-flag">Internal Puzzel demo: simulated HIES-style page for agent-response training. Not the live HIES website. Records, payments and installer details shown are illustrative example data only.</div>
-
-<div class="utility-bar">
-  <span>info@hies.org.uk</span>
-  <span>0344 324 5242</span>
-  <span class="right">Installer Login</span>
-</div>
-
-<nav class="main-nav">
-  <div class="wordmark">HIES</div>
-  <div class="nav-links">
-    <a href="#">About HIES</a>
-    <a href="#">Homeowners</a>
-    <a href="#">Installers</a>
-    <a href="#">Contact</a>
-  </div>
-  <div class="nav-cta">
-    <a class="btn outline" href="#">Find an Installer</a>
-    <a class="btn solid" href="#">Become an Accredited Installer</a>
-  </div>
-</nav>
 
 <section class="hero">
   <div class="hero-inner">
@@ -119,7 +102,7 @@
 </section>
 
 <section class="sim-section" id="sim">
-  <div class="sim-header">
+  <div class="sim-header active-only">
     <h2>CRM Integration</h2>
     <p>Pick a scenario to see the enquiry alongside what the HIES systems show the agent.</p>
   </div>
@@ -128,16 +111,16 @@
     <div class="wab-row">
       <span class="conn-pill standalone" id="widgetConnStatus">Standalone demo mode — open inside the Agent Application to receive live call events</span>
       <div class="wab-actions">
-        <button id="simulateCallBtn">Simulate incoming call (queue: Jeremy_Q)</button>
-        <button id="simulateInstallerBtn">Simulate installer call (queue: HIES_Installer_Q)</button>
-        <button id="simulateOtherQueueBtn">Simulate call on another queue</button>
-        <button id="togglePayloadBtn">View incoming payload</button>
-        <button id="resetWidgetBtn">Reset widget</button>
+        <button class="sim-btn" id="simulateCallBtn">Simulate incoming call (queue: Jeremy_Q)</button>
+        <button class="sim-btn" id="simulateInstallerBtn">Simulate installer call (queue: HIES_Installer_Q)</button>
+        <button class="sim-btn" id="simulateOtherQueueBtn">Simulate call on another queue</button>
+        <button class="active-only" id="togglePayloadBtn">View incoming payload</button>
+        <button class="active-only" id="resetWidgetBtn">Reset widget</button>
       </div>
     </div>
-    <div id="queueStatus"></div>
-    <div class="payload-box" id="payloadBox"><pre id="payloadPre">Waiting for a SYSTEM_INCOMING_CALL event…</pre></div>
-    <div class="wab-note">Wired to the Puzzel Widget API: subscribes to <code>SYSTEM_INCOMING_CALL</code> and reads <code>vars.system_queue_key</code> from the payload. When it matches a mapped queue (<strong>Jeremy_Q</strong> for homeowner advice, <strong>HIES_Installer_Q</strong> for installer enquiries), the widget automatically loads the mapped scenario below. Add more queues to the queue→scenario map in code.</div>
+    <div class="active-only" id="queueStatus"></div>
+    <div class="payload-box active-only" id="payloadBox"><pre id="payloadPre">Waiting for a SYSTEM_INCOMING_CALL event…</pre></div>
+    <div class="wab-note active-only">Wired to the Puzzel Widget API: subscribes to <code>SYSTEM_INCOMING_CALL</code> and reads <code>vars.system_queue_key</code> from the payload. When it matches a mapped queue (<strong>Jeremy_Q</strong> for homeowner advice, <strong>HIES_Installer_Q</strong> for installer enquiries), the widget automatically loads the mapped scenario below. Add more queues to the queue→scenario map in code.</div>
   </div>
 
   <div id="noMatchMessage" class="wab-no-match"></div>
@@ -150,15 +133,6 @@
     </div>
   </div>
 </section>
-
-<footer>
-  <div class="cols">
-    <div><h4>Contact</h4>info@hies.org.uk<br>0344 324 5242<br>Monday to Friday, 9:00 to 4:30</div>
-    <div><h4>Address</h4>HIES, Solutions House<br>Chorley Business &amp; Technology Centre<br>Euxton Lane, Chorley, PR7 6TE</div>
-    <div><h4>Quick links</h4>Insights · Code of Practice · Privacy Policy · Complaints · Contact Us</div>
-  </div>
-  <div class="legal">Simulated page for internal agent training purposes only. Not affiliated with or endorsed by HIES.</div>
-</footer>
 
 <script>
 const scenarios = [
@@ -293,14 +267,18 @@ function handleIncomingCall(payload){
   document.getElementById('payloadPre').textContent = JSON.stringify({ vars }, null, 2);
   const match = scenarios.find(s => s.id === QUEUE_SCENARIO_MAP[queueKey]);
   if (match){
-    current = match; renderAll();
+    current = match; renderAll(); setIdle(false);
     document.getElementById('scenarioContent').style.display = '';
     document.getElementById('noMatchMessage').style.display = 'none';
     return;
   }
   document.getElementById('scenarioContent').style.display = 'none';
   document.getElementById('noMatchMessage').style.display = '';
+  setIdle(true);
 }
+function setIdle(idle){ document.body.classList.toggle('idle', idle); }
+if (/[?&]demo\b/.test(location.search)) document.body.classList.add('demo');
+
 function renderQueueStatus(queueKey, call){
   const el = document.getElementById('queueStatus');
   if (!queueKey){ el.innerHTML = '<span class="label" style="' + LABEL_STYLE + '">No call in progress</span>'; return; }
@@ -328,6 +306,7 @@ document.getElementById('togglePayloadBtn').addEventListener('click', () => {
 document.getElementById('resetWidgetBtn').addEventListener('click', () => {
   document.getElementById('scenarioContent').style.display = 'none';
   const nm = document.getElementById('noMatchMessage'); nm.innerHTML = waitingHtml(); nm.style.display = '';
+  setIdle(true);
   document.getElementById('queueStatus').innerHTML = waitingStatus();
   document.getElementById('payloadPre').textContent = 'Waiting for a SYSTEM_INCOMING_CALL event…';
   document.getElementById('payloadBox').classList.remove('open');
@@ -335,7 +314,7 @@ document.getElementById('resetWidgetBtn').addEventListener('click', () => {
 });
 document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => {
   const s = scenarios.find(x => x.id === Number(a.dataset.pick));
-  if (s){ current = s; renderAll(); document.getElementById('scenarioContent').style.display = ''; document.getElementById('noMatchMessage').style.display = 'none'; }
+  if (s){ current = s; renderAll(); setIdle(false); document.getElementById('scenarioContent').style.display = ''; document.getElementById('noMatchMessage').style.display = 'none'; }
 }));
 initWidgetApi();
 </script>
