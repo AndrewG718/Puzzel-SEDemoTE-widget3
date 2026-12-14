@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamSport | Customer Enquiry Simulator (Agent Demo)</title>
+<style>
+  :root{
+    --black:#111111;
+    --navy:#0b1230;
+    --navy-deep:#0f1b3f;
+    --navy-text:#13224b;
+    --orange:#f5a623;
+    --pink:#e6186b;
+    --blue:#2d8eff;
+    --teal:#19b3a6;
+    --green:#1a9c5a;
+    --red:#d1392b;
+    --border:#e2e5ea;
+    --grey-bg:#f4f6f9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    color:#1a1a1a;
+    background:#fff;
+  }
+  .utility-bar{
+    background:var(--black);
+    color:#fff;
+    font-size:12px;
+    font-weight:600;
+    display:flex;
+    gap:28px;
+    padding:9px 24px;
+    letter-spacing:.3px;
+  }
+  .utility-bar span{ opacity:.9; }
+  nav.main-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 24px;
+    border-bottom:1px solid var(--border);
+  }
+  .wordmark{
+    font-style:italic;
+    font-weight:800;
+    font-size:24px;
+    letter-spacing:-0.5px;
+    color:#0a0a0a;
+  }
+  .nav-links{
+    display:flex;
+    gap:28px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.3px;
+  }
+  .nav-links a{ color:#0a0a0a; text-decoration:none; }
+  .nav-right{
+    font-size:13px;
+    font-weight:700;
+  }
+  .nav-right a{ color:var(--blue); text-decoration:none; }
+
+  .hero{
+    background:linear-gradient(120deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:#fff;
+    padding:64px 24px 48px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero h1{
+    font-size:40px;
+    font-weight:800;
+    line-height:1.15;
+    margin:0 0 6px;
+    text-transform:uppercase;
+  }
+  .hero h1 .accent{ color:var(--orange); }
+  .hero .underline{
+    width:90px; height:4px;
+    background:linear-gradient(90deg, var(--pink), var(--orange));
+    margin:18px 0;
+  }
+  .hero p{ max-width:520px; font-size:15px; color:#cfd6e8; line-height:1.6; }
+
+  .feature-strip{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0;
+    background:var(--navy-deep);
+    border-radius:10px;
+    padding:20px;
+    margin-top:28px;
+    max-width:620px;
+  }
+  .feature{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    color:#fff;
+  }
+  .feature .dot{
+    width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;flex-shrink:0;color:#fff;
+  }
+  .feature:nth-child(1) .dot{ background:var(--teal); }
+  .feature:nth-child(2) .dot{ background:var(--blue); }
+  .feature:nth-child(3) .dot{ background:var(--orange); }
+  .feature:nth-child(4) .dot{ background:var(--pink); }
+  .feature .ftitle{ font-weight:700; font-size:13px; }
+  .feature .fsub{ font-size:11px; color:#aeb8d0; }
+
+  /* ---- Agent simulator section ---- */
+  .sim-section{
+    max-width:1150px;
+    margin:56px auto;
+    padding:0 24px;
+  }
+  .sim-header h2{
+    color:var(--navy-text);
+    font-size:26px;
+    margin-bottom:4px;
+  }
+  .sim-header p{
+    color:#555;
+    font-size:14px;
+    margin-bottom:24px;
+  }
+  .scenario-tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .scenario-tab{
+    border:1px solid var(--border);
+    background:#fff;
+    padding:10px 16px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    color:var(--navy-text);
+  }
+  .scenario-tab.active{
+    background:var(--navy-text);
+    color:#fff;
+    border-color:var(--navy-text);
+  }
+
+  .sim-layout{
+    display:grid;
+    grid-template-columns:300px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  .context-panel{
+    background:var(--grey-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+  }
+  .context-panel h3{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:var(--navy-text);
+    margin:0 0 14px;
+  }
+  .context-row{
+    font-size:13px;
+    margin-bottom:12px;
+    line-height:1.4;
+  }
+  .context-row .label{
+    display:block;
+    font-weight:700;
+    color:#555;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    margin-bottom:2px;
+  }
+  .badge{
+    display:inline-block;
+    background:var(--blue);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:12px;
+    margin-bottom:10px;
+  }
+  .customer-card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    margin-bottom:16px;
+  }
+  .customer-card .label{
+    display:block;
+    font-weight:700;
+    color:#555;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    margin-bottom:4px;
+  }
+  .customer-name{
+    font-weight:700;
+    font-size:14px;
+    color:var(--navy-text);
+    margin-bottom:4px;
+  }
+  .customer-line{
+    font-size:12.5px;
+    color:#333;
+    margin-bottom:2px;
+  }
+
+  /* ---- System / booking mock-up panel ---- */
+  .system-panel{
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .system-head{
+    background:var(--black);
+    color:#fff;
+    padding:14px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13px;
+    font-weight:700;
+  }
+  .system-head .sys-tag{
+    background:#333;
+    color:#cfd6e8;
+    font-size:10.5px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:12px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  .system-body{
+    padding:22px;
+  }
+  .record-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 24px;
+    margin-bottom:18px;
+  }
+  .record-field{
+    padding:10px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .record-field .label{
+    display:block;
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    color:#888;
+    margin-bottom:3px;
+  }
+  .record-field .value{
+    font-size:14px;
+    font-weight:600;
+    color:#1a1a1a;
+  }
+  .status-pill{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:12px;
+  }
+  .status-pill.pending{ background:#fff3cd; color:#8a6400; }
+  .status-pill.paid{ background:#e3f6ea; color:var(--green); }
+  .status-pill.quote{ background:#e8f0ff; color:var(--blue); }
+
+  table.amend-table{
+    width:100%;
+    border-collapse:collapse;
+    margin:16px 0 20px;
+    font-size:13px;
+  }
+  table.amend-table th, table.amend-table td{
+    text-align:left;
+    padding:10px 12px;
+    border-bottom:1px solid var(--border);
+  }
+  table.amend-table th{
+    background:var(--grey-bg);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    color:#666;
+  }
+  table.amend-table td.num{ text-align:right; }
+  table.amend-table tr.total td{ font-weight:700; }
+  .refund-banner{
+    background:#e3f6ea;
+    border:1px solid #bfe8cf;
+    color:var(--green);
+    border-radius:8px;
+    padding:12px 16px;
+    font-size:14px;
+    font-weight:700;
+    margin-top:4px;
+  }
+  .action-row{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+  }
+  .action-row button{
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn-primary{ background:var(--blue); color:#fff; }
+  .btn-outline{ background:#fff; border:1px solid var(--border) !important; color:var(--navy-text); }
+
+  /* party quote */
+  .package-card{
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--grey-bg);
+  }
+  .package-card .pname{ font-weight:700; font-size:13.5px; color:var(--navy-text); }
+  .package-card .pdesc{ font-size:12px; color:#666; margin-top:2px; }
+  .package-card .pprice{ font-weight:700; font-size:14px; color:var(--navy-text); white-space:nowrap; margin-left:16px; }
+
+  /* vouchers */
+  .voucher-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .voucher-card{
+    border-radius:10px;
+    padding:16px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  .voucher-card:nth-child(1){ background:linear-gradient(120deg, var(--navy), var(--navy-deep)); }
+  .voucher-card:nth-child(2){ background:linear-gradient(120deg, var(--pink), #ad0f4e); }
+  .voucher-card:nth-child(3){ background:linear-gradient(120deg, var(--orange), #c97d00); }
+  .voucher-card:nth-child(4){ background:linear-gradient(120deg, var(--teal), #0f7d73); }
+  .voucher-card .vname{ font-weight:800; font-size:14px; margin-bottom:4px; }
+  .voucher-card .vdesc{ font-size:12px; opacity:.9; margin-bottom:10px; }
+  .voucher-card .vprice{ font-size:18px; font-weight:800; }
+  .voucher-card .vcode{ font-size:10.5px; opacity:.75; margin-top:8px; letter-spacing:.5px; }
+
+  .tc-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  .tc-list li{
+    font-size:13px;
+    line-height:1.5;
+    padding:9px 0 9px 22px;
+    border-bottom:1px solid var(--border);
+    position:relative;
+    color:#333;
+  }
+  .tc-list li::before{
+    content:"✓";
+    position:absolute;
+    left:0;
+    color:var(--teal);
+    font-weight:800;
+  }
+  .tc-note{
+    margin-top:12px;
+    font-size:11.5px;
+    color:#888;
+    font-style:italic;
+  }
+
+  footer{
+    background:var(--black);
+    color:#aaa;
+    font-size:12px;
+    text-align:center;
+    padding:24px;
+    margin-top:40px;
+  }
+  .demo-flag{
+    background:#fff3cd;
+    border-top:1px solid #e6c860;
+    border-bottom:1px solid #e6c860;
+    color:#5c4a00;
+    font-size:12.5px;
+    text-align:center;
+    padding:8px;
+  }
+
+  @media (max-width:800px){
+    .sim-layout{ grid-template-columns:1fr; }
+    .feature-strip{ grid-template-columns:1fr; }
+    .record-grid{ grid-template-columns:1fr; }
+    .voucher-grid{ grid-template-columns:1fr; }
+  }
+
+  /* ---- Puzzel Widget API integration bar ---- */
+  .widget-api-bar{
+    background:var(--grey-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:22px;
+  }
+  .widget-api-bar .wab-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .conn-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    font-weight:700;
+    padding:5px 12px;
+    border-radius:14px;
+  }
+  .conn-pill.standalone{ background:#fff3cd; color:#8a6400; }
+  .conn-pill.connected{ background:#e3f6ea; color:var(--green); }
+  .conn-pill::before{ content:"●"; font-size:9px; }
+  .wab-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .wab-actions button{
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--navy-text);
+    font-size:11.5px;
+    font-weight:700;
+    padding:7px 14px;
+    border-radius:16px;
+    cursor:pointer;
+  }
+  .wab-actions button.primary{
+    background:var(--navy-text);
+    color:#fff;
+    border-color:var(--navy-text);
+  }
+  #queueStatus{ margin-top:12px; }
+  #queueStatus .context-row{ margin-bottom:6px; }
+  #queueStatus code{
+    background:#e9edf1;
+    padding:2px 6px;
+    border-radius:4px;
+    font-size:12px;
+  }
+  .payload-box{
+    margin-top:12px;
+    background:#0f1b3f;
+    border-radius:8px;
+    padding:14px;
+    max-height:260px;
+    overflow:auto;
+    display:none;
+  }
+  .payload-box.open{ display:block; }
+  .payload-box pre{
+    margin:0;
+    color:#d7e2f7;
+    font-size:11px;
+    line-height:1.6;
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-family:'SFMono-Regular', Consolas, monospace;
+  }
+  .payload-box .vars-key{ color:#7fd0ff; }
+  .wab-note{
+    font-size:11.5px;
+    color:#777;
+    margin-top:10px;
+    line-height:1.5;
+  }
+  .wab-no-match{
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:24px;
+    text-align:center;
+    color:#888;
+    font-size:13.5px;
+    line-height:1.6;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="demo-flag">Internal Puzzel demo — simulated TeamSport page for agent-response training. Not the live TeamSport website. Booking records, pricing and voucher T&amp;Cs shown are illustrative example data only.</div>
+
+<div class="utility-bar">
+  <span>🎄 CHRISTMAS PARTIES</span>
+  <span>🏆 BIKC</span>
+  <span>🏁 FASTTRACK</span>
+  <span>FOOD</span>
+  <span>CORPORATE</span>
+  <span>FAQS</span>
+  <span>GIFT VOUCHERS</span>
+</div>
+
+<nav class="main-nav">
+  <div class="wordmark">TeamSport</div>
+  <div class="nav-links">
+    <a href="#">LOCATIONS</a>
+    <a href="#">EXPERIENCES</a>
+    <a href="#">MEMBERSHIP</a>
+  </div>
+  <div class="nav-right">CALL US <a href="tel:01252732300">01252 732300</a> OR <a href="#">CONTACT US</a></div>
+</nav>
+
+<section class="sim-section">
+  <div class="sim-header">
+    <h2>CRM Integration</h2>
+    <p>Pick a scenario to see the customer's enquiry alongside what the booking system shows the agent.</p>
+  </div>
+
+  <div class="widget-api-bar">
+    <div class="wab-row">
+      <span class="conn-pill standalone" id="widgetConnStatus">Standalone demo mode — open inside the Agent Application to receive live call events</span>
+      <div class="wab-actions">
+        <button id="simulateCallBtn">Simulate incoming call (queue: Jeremy_Q)</button>
+        <button id="simulateOtherQueueBtn">Simulate call on another queue</button>
+        <button id="togglePayloadBtn">View incoming payload</button>
+        <button id="resetWidgetBtn">Reset widget</button>
+      </div>
+    </div>
+    <div id="queueStatus"><span class="label" style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px;">Waiting for a call on queue Jeremy_Q…</span></div>
+    <div class="payload-box" id="payloadBox"><pre id="payloadPre">Waiting for a SYSTEM_INCOMING_CALL event…</pre></div>
+    <div class="wab-note">Wired to the Puzzel Widget API: subscribes to <code>SYSTEM_INCOMING_CALL</code> and reads <code>vars.system_queue_key</code> from the payload. When it matches queue <strong>Jeremy_Q</strong>, this widget automatically loads the mapped scenario below — the same mechanism extends to any other queue by adding it to the queue→scenario map in code.</div>
+  </div>
+
+  <div id="noMatchMessage" class="wab-no-match">
+    Waiting for a call on queue <strong>Jeremy_Q</strong>… This widget only shows content for that queue and stays hidden for any other.
+  </div>
+
+  <div id="scenarioContent" style="display:none;">
+    <div class="scenario-tabs" id="scenarioTabs"></div>
+
+    <div class="sim-layout">
+      <div class="context-panel" id="contextPanel"></div>
+      <div class="system-panel" id="systemPanel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="hero">
+  <h1>THE <span class="accent">ULTIMATE</span><br>INDOOR KARTING<br>EXPERIENCE</h1>
+  <div class="underline"></div>
+  <p>Agent enquiry simulator — see what the booking system shows the agent for each customer scenario.</p>
+
+  <div class="feature-strip">
+    <div class="feature"><div class="dot">📍</div><div><div class="ftitle">38 Tracks Nationwide</div><div class="fsub">UK's largest indoor karting company</div></div></div>
+    <div class="feature"><div class="dot">⭐</div><div><div class="ftitle">4.5/5 Average Review</div><div class="fsub">50,000+ reviews every year</div></div></div>
+    <div class="feature"><div class="dot">🎉</div><div><div class="ftitle">Perfect For Parties</div><div class="fsub">Birthdays | Corporate | Stag &amp; Hen</div></div></div>
+    <div class="feature"><div class="dot">🏁</div><div><div class="ftitle">Race Like A Pro</div><div class="fsub">State-of-the-art tracks</div></div></div>
+  </div>
+</section>
+
+<footer>
+  © 2026 TeamSport — simulated page for internal agent training purposes only
+</footer>
+
+<script>
+const scenarios = [
+  {
+    id: 1,
+    tab: "01 · Booking amendment",
+    title: "Existing booking amendment — Farnborough",
+    channel: "Live Chat · Sales Team",
+    customer: { name: "Andrew Smith", phone: "07873 616744", email: "andrew718smith@gmail.com" },
+    context: [
+      { label: "Venue", value: "Farnborough" },
+      { label: "Booking date", value: "This Saturday" },
+      { label: "Request", value: "Reduce number of drivers on an existing booking" },
+      { label: "Reference", value: "Customer has provided a booking reference" }
+    ],
+    opening: "We have fewer people coming now. Can you reduce the booking from the original number of drivers, and can I get my money back?",
+    tip: "Check the booking reference, confirm the new driver count, and explain TeamSport's amendment/refund policy for reduced numbers before processing.",
+    type: "booking",
+    system: {
+      reference: "TS-FNB-48213",
+      venue: "Farnborough",
+      date: "Saturday 31 Oct 2026",
+      time: "14:00",
+      sessionType: "Ultimate Race Experience",
+      originalDrivers: 10,
+      amendedDrivers: 6,
+      pricePerDriver: 35.00,
+      paymentStatus: "Paid in full · Card ending 4471",
+      bookingStatus: "Amendment requested"
+    }
+  },
+  {
+    id: 2,
+    tab: "02 · Kids party enquiry",
+    title: "General sales enquiry — Kids Party",
+    channel: "Web Enquiry Form · Sales Team",
+    customer: { name: "Andrew Smith", phone: "07873 616744", email: "andrew718smith@gmail.com" },
+    context: [
+      { label: "Children", value: "8–10 children, ages 8–12" },
+      { label: "Timing", value: "Sometime in November" },
+      { label: "Needs", value: "Karting + food package pricing" },
+      { label: "Stage", value: "Deciding on a date once she has pricing" }
+    ],
+    opening: "I'm looking for a karting party in November for between 8–10 children aged 8–12. What karting and food packages do you offer and how much is it?",
+    tip: "Share available party/karting packages and food options for that age group, give indicative pricing for 8–10 children, and offer to check specific November dates.",
+    type: "party",
+    system: {
+      reference: "TS-QUOTE-91027",
+      venue: "To be confirmed",
+      date: "November 2026 (date TBC)",
+      children: "9 children (ages 8–12)",
+      status: "quote",
+      karting: [
+        { name: "Mini Racers Party Package", desc: "2 x karting sessions, age 8+, includes trophy presentation", price: "£22.99 pp" },
+        { name: "Junior Grand Prix Package", desc: "Qualifying + Grid Start race, podium presentation", price: "£26.99 pp" }
+      ],
+      food: [
+        { name: "Pizza & Juice Party Box", desc: "Pizza slices, juice carton, snack", price: "£9.50 pp" },
+        { name: "Hot Dog & Drink Package", desc: "Hot dog, drink, dessert", price: "£8.50 pp" },
+        { name: "Sharing Party Platter", desc: "Mixed sharing platter for the group", price: "£60.00 flat" }
+      ]
+    }
+  },
+  {
+    id: 3,
+    tab: "03 · Voucher T&Cs",
+    title: "Voucher terms & conditions",
+    channel: "Email · Customer Service",
+    customer: { name: "Andrew Smith", phone: "07873 616744", email: "andrew718smith@gmail.com" },
+    context: [
+      { label: "Item", value: "TeamSport voucher" },
+      { label: "Need", value: "Confirm terms & conditions before booking" },
+      { label: "Question", value: "When can the voucher be used?" }
+    ],
+    opening: "Can you confirm the terms and conditions of my voucher and when I can use it?",
+    tip: "Confirm validity period, which venues/experiences it covers, and any blackout dates — ask for the voucher code if you need to check specifics.",
+    type: "voucher",
+    system: {
+      vouchers: [
+        { name: "Race Experience Voucher", desc: "Single Ultimate Race Experience session, any UK venue", price: "£35.00", code: "e.g. TSRACE-XXXXXX" },
+        { name: "Open Value Gift Card", desc: "Redeemable against any experience or food & drink", price: "£25 / £50 / £100", code: "e.g. TSGIFT-XXXXXX" },
+        { name: "Kids Party Voucher", desc: "Covers karting session, valid for party bookings", price: "From £22.99 pp", code: "e.g. TSPARTY-XXXXXX" },
+        { name: "Membership Voucher", desc: "3 or 6 month TeamSport membership", price: "From £19.99 /mo", code: "e.g. TSMEM-XXXXXX" }
+      ],
+      terms: [
+        "Valid for 12 months from the date of purchase, unless otherwise stated on the voucher.",
+        "Bookings must be made in advance online or by phone — subject to track availability.",
+        "Vouchers cannot be exchanged, refunded or redeemed for cash, in full or in part.",
+        "Valid at all participating TeamSport UK venues unless the voucher specifies a single location.",
+        "One voucher may be redeemed per booking unless the voucher states otherwise.",
+        "Lost, stolen or expired vouchers cannot be replaced or extended.",
+        "Vouchers cannot be combined with other offers, discounts or promotions."
+      ]
+    }
+  }
+];
+
+let current = scenarios[0];
+
+function renderTabs(){
+  const wrap = document.getElementById('scenarioTabs');
+  wrap.innerHTML = '';
+  scenarios.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'scenario-tab' + (s.id === current.id ? ' active' : '');
+    btn.textContent = s.tab;
+    btn.onclick = () => { current = s; renderAll(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderContext(){
+  const panel = document.getElementById('contextPanel');
+  const customerBlock = current.customer ?
+    '<div class="customer-card">' +
+      '<span class="label">Customer</span>' +
+      '<div class="customer-name">' + current.customer.name + '</div>' +
+      '<div class="customer-line">📞 ' + current.customer.phone + '</div>' +
+      '<div class="customer-line">✉️ ' + current.customer.email + '</div>' +
+    '</div>' : '';
+  panel.innerHTML = '<span class="badge">' + current.channel + '</span><h3>' + current.title + '</h3>' +
+    customerBlock +
+    current.context.map(c => '<div class="context-row"><span class="label">' + c.label + '</span>' + c.value + '</div>').join('') +
+    '<div class="context-row" style="margin-top:4px;"><span class="label">Customer message</span><em>&ldquo;' + current.opening + '&rdquo;</em></div>' +
+    '<div class="context-row"><span class="label">Resolution tip</span>' + current.tip + '</div>';
+}
+
+function money(n){ return '£' + n.toFixed(2); }
+
+function renderBookingSystem(s){
+  const sys = s.system;
+  const originalTotal = sys.originalDrivers * sys.pricePerDriver;
+  const amendedTotal = sys.amendedDrivers * sys.pricePerDriver;
+  const refund = originalTotal - amendedTotal;
+  return '' +
+    '<div class="system-head"><span>Booking Management System</span><span class="sys-tag">Record ' + sys.reference + '</span></div>' +
+    '<div class="system-body">' +
+      '<div class="record-grid">' +
+        recordField('Venue', sys.venue) +
+        recordField('Date & time', sys.date + ' · ' + sys.time) +
+        recordField('Session type', sys.sessionType) +
+        recordField('Payment status', sys.paymentStatus) +
+        recordField('Original drivers', sys.originalDrivers) +
+        recordField('Status', '<span class="status-pill pending">' + sys.bookingStatus + '</span>', true) +
+      '</div>' +
+      '<table class="amend-table">' +
+        '<thead><tr><th></th><th class="num">Drivers</th><th class="num">Price / driver</th><th class="num">Total</th></tr></thead>' +
+        '<tbody>' +
+          '<tr><td>Original booking</td><td class="num">' + sys.originalDrivers + '</td><td class="num">' + money(sys.pricePerDriver) + '</td><td class="num">' + money(originalTotal) + '</td></tr>' +
+          '<tr><td>Amended booking</td><td class="num">' + sys.amendedDrivers + '</td><td class="num">' + money(sys.pricePerDriver) + '</td><td class="num">' + money(amendedTotal) + '</td></tr>' +
+          '<tr class="total"><td colspan="3">Refund due to customer</td><td class="num">' + money(refund) + '</td></tr>' +
+        '</tbody>' +
+      '</table>' +
+      '<div class="refund-banner">💳 Refund of ' + money(refund) + ' due back to the original payment card once amendment is confirmed.</div>' +
+      '<div class="action-row">' +
+        '<button class="btn-primary">Confirm amendment &amp; process refund</button>' +
+        '<button class="btn-outline">View full booking history</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function recordField(label, value, raw){
+  return '<div class="record-field"><span class="label">' + label + '</span><span class="value">' + value + '</span></div>';
+}
+
+function renderPartySystem(s){
+  const sys = s.system;
+  return '' +
+    '<div class="system-head"><span>Booking Management System</span><span class="sys-tag">Quote ' + sys.reference + '</span></div>' +
+    '<div class="system-body">' +
+      '<div class="record-grid">' +
+        recordField('Venue', sys.venue) +
+        recordField('Requested date', sys.date) +
+        recordField('Party size', sys.children) +
+        recordField('Status', '<span class="status-pill quote">Quote — awaiting date confirmation</span>') +
+      '</div>' +
+      '<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy-text);margin:18px 0 10px;">Karting packages</h3>' +
+      sys.karting.map(pkgRow).join('') +
+      '<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy-text);margin:18px 0 10px;">Food packages</h3>' +
+      sys.food.map(pkgRow).join('') +
+      '<div class="action-row">' +
+        '<button class="btn-primary">Send quote to customer</button>' +
+        '<button class="btn-outline">Check November availability</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function pkgRow(p){
+  return '<div class="package-card"><div><div class="pname">' + p.name + '</div><div class="pdesc">' + p.desc + '</div></div><div class="pprice">' + p.price + '</div></div>';
+}
+
+function renderVoucherSystem(s){
+  const sys = s.system;
+  return '' +
+    '<div class="system-head"><span>Voucher Catalogue &amp; Terms</span><span class="sys-tag">Customer Service</span></div>' +
+    '<div class="system-body">' +
+      '<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy-text);margin:0 0 12px;">Possible vouchers on this account</h3>' +
+      '<div class="voucher-grid">' +
+        sys.vouchers.map(v =>
+          '<div class="voucher-card"><div class="vname">' + v.name + '</div><div class="vdesc">' + v.desc + '</div><div class="vprice">' + v.price + '</div><div class="vcode">' + v.code + '</div></div>'
+        ).join('') +
+      '</div>' +
+      '<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy-text);margin:0 0 6px;">Standard voucher terms &amp; conditions</h3>' +
+      '<ul class="tc-list">' + sys.terms.map(t => '<li>' + t + '</li>').join('') + '</ul>' +
+      '<div class="tc-note">Example T&amp;Cs for demo purposes — confirm exact wording and the specific voucher code against TeamSport\'s live terms before advising the customer.</div>' +
+    '</div>';
+}
+
+function renderSystemPanel(){
+  const panel = document.getElementById('systemPanel');
+  if (current.type === 'booking') panel.innerHTML = renderBookingSystem(current);
+  else if (current.type === 'party') panel.innerHTML = renderPartySystem(current);
+  else if (current.type === 'voucher') panel.innerHTML = renderVoucherSystem(current);
+}
+
+function renderAll(){
+  renderTabs();
+  renderContext();
+  renderSystemPanel();
+}
+
+renderAll();
+
+/* =========================================================================
+   Puzzel Widget API integration
+   -------------------------------------------------------------------------
+   This widget runs inside an iframe hosted by the Agent Application. The
+   core opens a MessageChannel with window.postMessage; we listen for that
+   handshake, grab the port, and use it to subscribe to SYSTEM_INCOMING_CALL.
+
+   On each incoming call we read vars.system_queue_key from the payload
+   (the same value is also available at call.queueKey) and, if it matches
+   a queue we care about, automatically load the mapped scenario so the
+   agent sees the right system context the instant the call lands.
+   ========================================================================= */
+
+// Replace '*' with the real Agent Application origin before going live.
+const AGENT_APP_ORIGIN = '*';
+
+// This is the queue this demo is wired to.
+const TARGET_QUEUE_KEY = 'Jeremy_Q';
+
+// queue_key -> scenario id. Add more queues here as needed.
+const QUEUE_SCENARIO_MAP = {
+  'Jeremy_Q': 1 // Existing booking amendment — Farnborough
+};
+
+let widgetPort = null;
+
+function initWidgetApi(){
+  window.addEventListener('message', (message) => {
+    if (AGENT_APP_ORIGIN !== '*' && message.origin !== AGENT_APP_ORIGIN) return;
+    if (!widgetPort && message.ports && message.ports[0]) {
+      widgetPort = message.ports[0];
+      widgetPort.onmessage = handleWidgetMessage;
+      subscribeToIncomingCall();
+      setConnectionStatus(true);
+    }
+  });
+}
+
+function subscribeToIncomingCall(){
+  if (!widgetPort) return;
+  widgetPort.postMessage({ subscribe: 'SYSTEM_INCOMING_CALL' });
+}
+
+function handleWidgetMessage(message){
+  const data = message.data;
+  if (!data) return;
+  if (data.type === 'event' && data.name === 'SYSTEM_INCOMING_CALL') {
+    handleIncomingCall(data.value);
+  }
+}
+
+function setConnectionStatus(connected){
+  const el = document.getElementById('widgetConnStatus');
+  if (!el) return;
+  if (connected){
+    el.textContent = 'Connected to Agent Application';
+    el.className = 'conn-pill connected';
+  } else {
+    el.textContent = 'Standalone demo mode — open inside the Agent Application to receive live call events';
+    el.className = 'conn-pill standalone';
+  }
+}
+
+function handleIncomingCall(payload){
+  const call = (payload && payload.call) || {};
+  const vars = call.vars || {};
+  const queueKey = vars.system_queue_key || call.queueKey || null;
+
+  renderQueueStatus(queueKey, call);
+  renderPayload(vars);
+
+  const scenarioId = QUEUE_SCENARIO_MAP[queueKey];
+  const scenarioContent = document.getElementById('scenarioContent');
+  const noMatchMessage = document.getElementById('noMatchMessage');
+
+  if (queueKey === TARGET_QUEUE_KEY && scenarioId){
+    const match = scenarios.find(s => s.id === scenarioId);
+    if (match){
+      current = match;
+      renderAll();
+      scenarioContent.style.display = '';
+      noMatchMessage.style.display = 'none';
+      return;
+    }
+  }
+
+  // Any other queue (or no queue at all): keep the widget hidden.
+  scenarioContent.style.display = 'none';
+  noMatchMessage.style.display = '';
+}
+
+function renderQueueStatus(queueKey, call){
+  const el = document.getElementById('queueStatus');
+  if (!el) return;
+  if (!queueKey){
+    el.innerHTML = '<span class="label" style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px;">No call in progress</span>';
+    return;
+  }
+  const matched = queueKey === TARGET_QUEUE_KEY;
+  el.innerHTML =
+    '<div class="context-row"><span class="label">Incoming call · vars.system_queue_key</span><code>' + queueKey + '</code></div>' +
+    '<div class="context-row"><span class="label">Caller</span>' + (call.outboundCaller || call.caller || 'Unknown') + '</div>' +
+    (matched
+      ? '<span class="status-pill paid">Matched ' + TARGET_QUEUE_KEY + ' — scenario loaded below</span>'
+      : '<span class="status-pill pending">No scenario mapped for this queue</span>');
+}
+
+function renderPayload(vars){
+  const pre = document.getElementById('payloadPre');
+  if (!pre) return;
+  pre.textContent = JSON.stringify({ vars }, null, 2);
+}
+
+document.getElementById('simulateCallBtn').addEventListener('click', () => {
+  const mockPayload = {
+    call: {
+      sessionId: 'demo-session-' + Date.now(),
+      queueKey: TARGET_QUEUE_KEY,
+      outboundCaller: 'Andrew Smith',
+      caller: '07873616744',
+      isIncoming: true,
+      vars: {
+        system_queue_key: TARGET_QUEUE_KEY,
+        system_queue_id: 'queue1',
+        system_queue_agents: '2',
+        system_queue_available_agents: '1',
+        system_country: 'GB',
+        timestamp: new Date().toISOString()
+      }
+    },
+    tab: { focus: false }
+  };
+  handleIncomingCall(mockPayload);
+  document.getElementById('payloadBox').classList.add('open');
+  document.getElementById('togglePayloadBtn').textContent = 'Hide incoming payload';
+});
+
+document.getElementById('simulateOtherQueueBtn').addEventListener('click', () => {
+  const mockPayload = {
+    call: {
+      sessionId: 'demo-session-' + Date.now(),
+      queueKey: 'q_other_queue',
+      outboundCaller: 'Jane Doe',
+      caller: '07700900123',
+      isIncoming: true,
+      vars: {
+        system_queue_key: 'q_other_queue',
+        system_queue_id: 'queue2',
+        system_country: 'GB',
+        timestamp: new Date().toISOString()
+      }
+    },
+    tab: { focus: false }
+  };
+  handleIncomingCall(mockPayload);
+  document.getElementById('payloadBox').classList.add('open');
+  document.getElementById('togglePayloadBtn').textContent = 'Hide incoming payload';
+});
+
+document.getElementById('togglePayloadBtn').addEventListener('click', () => {
+  const box = document.getElementById('payloadBox');
+  const btn = document.getElementById('togglePayloadBtn');
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? 'Hide incoming payload' : 'View incoming payload';
+});
+
+document.getElementById('resetWidgetBtn').addEventListener('click', () => {
+  document.getElementById('scenarioContent').style.display = 'none';
+  const noMatch = document.getElementById('noMatchMessage');
+  noMatch.innerHTML = 'Waiting for a call on queue <strong>' + TARGET_QUEUE_KEY + '</strong>… This widget only shows content for that queue and stays hidden for any other.';
+  noMatch.style.display = '';
+  document.getElementById('queueStatus').innerHTML = '<span class="label" style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px;">Waiting for a call on queue ' + TARGET_QUEUE_KEY + '…</span>';
+  document.getElementById('payloadPre').textContent = 'Waiting for a SYSTEM_INCOMING_CALL event…';
+  document.getElementById('payloadBox').classList.remove('open');
+  document.getElementById('togglePayloadBtn').textContent = 'View incoming payload';
+});
+
+initWidgetApi();
+</script>
+
+</body>
+</html>
