@@ -82,6 +82,7 @@
   .wab-note{font-size:11.5px;color:#777;margin-top:10px;line-height:1.5;}
   body:not(.idle) .demo-flag, body:not(.idle) .hero{display:none !important;}
   #apiBlock{margin-top:36px;}
+  body.idle #scenarioInfo{display:none !important;}
   body.idle:not(.demo) #apiBlock{display:none !important;}
   body.idle .active-only{display:none !important;}
   body.idle:not(.demo) .sim-btn{display:none !important;}
@@ -108,11 +109,12 @@
   <div id="noMatchMessage" class="wab-no-match"></div>
 
   <div id="scenarioContent" style="display:none;">
+    <div class="system-panel" id="systemPanel"></div>
+  </div>
+
+  <div id="scenarioInfo" style="margin-top:36px;">
     <div class="scenario-tabs" id="scenarioTabs"></div>
-    <div class="sim-layout">
-      <div class="context-panel" id="contextPanel"></div>
-      <div class="system-panel" id="systemPanel"></div>
-    </div>
+    <div class="context-panel" id="contextPanel"></div>
   </div>
 
   <div id="apiBlock">
