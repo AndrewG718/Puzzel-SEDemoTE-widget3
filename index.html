@@ -80,6 +80,9 @@
   .payload-box.open{display:block;}
   .payload-box pre{margin:0;color:#d7f0e6;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-family:'SFMono-Regular',Consolas,monospace;}
   .wab-note{font-size:11.5px;color:#777;margin-top:10px;line-height:1.5;}
+  body:not(.idle) .demo-flag, body:not(.idle) .hero{display:none !important;}
+  #apiBlock{margin-top:36px;}
+  body.idle:not(.demo) #apiBlock{display:none !important;}
   body.idle .active-only{display:none !important;}
   body.idle:not(.demo) .sim-btn{display:none !important;}
   #noMatchMessage{display:none !important;}
@@ -102,7 +105,18 @@
 </section>
 
 <section class="sim-section" id="sim">
-  <div class="sim-header active-only">
+  <div id="noMatchMessage" class="wab-no-match"></div>
+
+  <div id="scenarioContent" style="display:none;">
+    <div class="scenario-tabs" id="scenarioTabs"></div>
+    <div class="sim-layout">
+      <div class="context-panel" id="contextPanel"></div>
+      <div class="system-panel" id="systemPanel"></div>
+    </div>
+  </div>
+
+  <div id="apiBlock">
+  <div class="sim-header">
     <h2>CRM Integration</h2>
     <p>Pick a scenario to see the enquiry alongside what the HIES systems show the agent.</p>
   </div>
@@ -122,15 +136,6 @@
     <div class="payload-box active-only" id="payloadBox"><pre id="payloadPre">Waiting for a SYSTEM_INCOMING_CALL event…</pre></div>
     <div class="wab-note active-only">Wired to the Puzzel Widget API: subscribes to <code>SYSTEM_INCOMING_CALL</code> and reads <code>vars.system_queue_key</code> from the payload. When it matches a mapped queue (<strong>Jeremy_Q</strong> for homeowner advice, <strong>HIES_Installer_Q</strong> for installer enquiries), the widget automatically loads the mapped scenario below. Add more queues to the queue→scenario map in code.</div>
   </div>
-
-  <div id="noMatchMessage" class="wab-no-match"></div>
-
-  <div id="scenarioContent" style="display:none;">
-    <div class="scenario-tabs" id="scenarioTabs"></div>
-    <div class="sim-layout">
-      <div class="context-panel" id="contextPanel"></div>
-      <div class="system-panel" id="systemPanel"></div>
-    </div>
   </div>
 </section>
 
